@@ -99,24 +99,29 @@ const CustomStyles = () => (
 const GalaxyBackground = ({ isDay, mousePos }: { isDay: boolean; mousePos: { x: number; y: number } }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    useEffect(() => {
+      const canvas = canvasRef.current
+      if (!canvas) return
 
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
 
-    let animationFrameId = 0
-    let particles: Particle[] = []
-    let shootingStars: ShootingStar[] = []
+      let animationFrameId = 0
+      let particles: Particle[] = []
+      let shootingStars: ShootingStar[] = []
 
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
+      let width = window.innerWidth
+      let height = window.innerHeight
 
-    window.addEventListener('resize', resizeCanvas)
-    resizeCanvas()
+      const resizeCanvas = () => {
+        width = window.innerWidth
+        height = window.innerHeight
+        canvas.width = width
+        canvas.height = height
+      }
+
+      window.addEventListener('resize', resizeCanvas)
+      resizeCanvas()
 
     class Particle {
       x: number
@@ -128,32 +133,32 @@ const GalaxyBackground = ({ isDay, mousePos }: { isDay: boolean; mousePos: { x: 
       alpha: number
       twinkleSpeed: number
 
-      constructor() {
-        this.x = Math.random() * canvas.width
-        this.y = Math.random() * canvas.height
-        this.z = Math.random() * 2 + 0.1
-        this.baseX = this.x
-        this.baseY = this.y
-        this.size = Math.random() * 1.5 + 0.5
-        this.alpha = Math.random() * 0.5 + 0.1
-        this.twinkleSpeed = Math.random() * 0.02 + 0.005
-      }
+       constructor() {
+         this.x = Math.random() * width
+         this.y = Math.random() * height
+         this.z = Math.random() * 2 + 0.1
+         this.baseX = this.x
+         this.baseY = this.y
+         this.size = Math.random() * 1.5 + 0.5
+         this.alpha = Math.random() * 0.5 + 0.1
+         this.twinkleSpeed = Math.random() * 0.02 + 0.005
+       }
 
-      update(mouseX: number, mouseY: number) {
-        const dx = (mouseX - canvas.width / 2) * (this.z * 0.02)
-        const dy = (mouseY - canvas.height / 2) * (this.z * 0.02)
+       update(mouseX: number, mouseY: number) {
+         const dx = (mouseX - width / 2) * (this.z * 0.02)
+         const dy = (mouseY - height / 2) * (this.z * 0.02)
 
-        this.x = this.baseX - dx
-        this.y = this.baseY - dy
+         this.x = this.baseX - dx
+         this.y = this.baseY - dy
 
-        this.alpha += this.twinkleSpeed
-        if (this.alpha <= 0.1 || this.alpha >= 0.8) this.twinkleSpeed = -this.twinkleSpeed
+         this.alpha += this.twinkleSpeed
+         if (this.alpha <= 0.1 || this.alpha >= 0.8) this.twinkleSpeed = -this.twinkleSpeed
 
-        if (this.x < 0) this.baseX = canvas.width
-        if (this.x > canvas.width) this.baseX = 0
-        if (this.y < 0) this.baseY = canvas.height
-        if (this.y > canvas.height) this.baseY = 0
-      }
+         if (this.x < 0) this.baseX = width
+         if (this.x > width) this.baseX = 0
+         if (this.y < 0) this.baseY = height
+         if (this.y > height) this.baseY = 0
+       }
 
       draw(ctx: CanvasRenderingContext2D, isDayTheme: boolean) {
         ctx.beginPath()
@@ -171,43 +176,42 @@ const GalaxyBackground = ({ isDay, mousePos }: { isDay: boolean; mousePos: { x: 
       }
     }
 
-    class ShootingStar {
-      x: number
-      y: number
-      length: number
-      speed: number
-      angle: number
-      opacity: number
-      active: boolean
+     class ShootingStar {
+       x: number = 0
+       y: number = 0
+       length: number = 0
+       speed: number = 0
+       angle: number = 0
+       opacity: number = 0
+       active: boolean = false
 
-      constructor() {
-        this.reset()
-        this.active = false
-      }
+       constructor() {
+         this.reset()
+       }
 
-      reset() {
-        this.x = Math.random() * canvas.width
-        this.y = 0
-        this.length = Math.random() * 80 + 20
-        this.speed = Math.random() * 10 + 5
-        this.angle = Math.PI / 4 + (Math.random() * 0.2 - 0.1)
-        this.opacity = 1
-        this.active = false
-      }
+       reset() {
+         this.x = Math.random() * width
+         this.y = 0
+         this.length = Math.random() * 80 + 20
+         this.speed = Math.random() * 10 + 5
+         this.angle = Math.PI / 4 + (Math.random() * 0.2 - 0.1)
+         this.opacity = 1
+         this.active = false
+       }
 
-      update() {
-        if (!this.active) {
-          if (Math.random() < 0.005) this.active = true
-          return
-        }
-        this.x -= Math.cos(this.angle) * this.speed
-        this.y += Math.sin(this.angle) * this.speed
-        this.opacity -= 0.015
+       update() {
+         if (!this.active) {
+           if (Math.random() < 0.005) this.active = true
+           return
+         }
+         this.x -= Math.cos(this.angle) * this.speed
+         this.y += Math.sin(this.angle) * this.speed
+         this.opacity -= 0.015
 
-        if (this.opacity <= 0 || this.x < 0 || this.y > canvas.height) {
-          this.reset()
-        }
-      }
+         if (this.opacity <= 0 || this.x < 0 || this.y > height) {
+           this.reset()
+         }
+       }
 
       draw(ctx: CanvasRenderingContext2D, isDayTheme: boolean) {
         if (!this.active || isDayTheme) return
@@ -227,27 +231,27 @@ const GalaxyBackground = ({ isDay, mousePos }: { isDay: boolean; mousePos: { x: 
     for (let i = 0; i < particleCount; i++) particles.push(new Particle())
     for (let i = 0; i < 3; i++) shootingStars.push(new ShootingStar())
 
-    const render = () => {
-      ctx.fillStyle = isDay ? '#FAFAF9' : '#030014'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
+     const render = () => {
+       ctx.fillStyle = isDay ? '#FAFAF9' : '#030014'
+       ctx.fillRect(0, 0, width, height)
 
-      const nebula1 = ctx.createRadialGradient(canvas.width * 0.2, canvas.height * 0.3, 0, canvas.width * 0.2, canvas.height * 0.3, canvas.width * 0.5)
-      nebula1.addColorStop(0, isDay ? 'rgba(251, 146, 60, 0.1)' : 'rgba(139, 92, 246, 0.15)')
-      nebula1.addColorStop(1, 'rgba(0, 0, 0, 0)')
-      ctx.fillStyle = nebula1
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
+       const nebula1 = ctx.createRadialGradient(width * 0.2, height * 0.3, 0, width * 0.2, height * 0.3, width * 0.5)
+       nebula1.addColorStop(0, isDay ? 'rgba(251, 146, 60, 0.1)' : 'rgba(139, 92, 246, 0.15)')
+       nebula1.addColorStop(1, 'rgba(0, 0, 0, 0)')
+       ctx.fillStyle = nebula1
+       ctx.fillRect(0, 0, width, height)
 
-      const nebula2 = ctx.createRadialGradient(canvas.width * 0.8, canvas.height * 0.7, 0, canvas.width * 0.8, canvas.height * 0.7, canvas.width * 0.5)
-      nebula2.addColorStop(0, isDay ? 'rgba(56, 189, 248, 0.1)' : 'rgba(59, 130, 246, 0.15)')
-      nebula2.addColorStop(1, 'rgba(0, 0, 0, 0)')
-      ctx.fillStyle = nebula2
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
+       const nebula2 = ctx.createRadialGradient(width * 0.8, height * 0.7, 0, width * 0.8, height * 0.7, width * 0.5)
+       nebula2.addColorStop(0, isDay ? 'rgba(56, 189, 248, 0.1)' : 'rgba(59, 130, 246, 0.15)')
+       nebula2.addColorStop(1, 'rgba(0, 0, 0, 0)')
+       ctx.fillStyle = nebula2
+       ctx.fillRect(0, 0, width, height)
 
-      const horizon = ctx.createLinearGradient(0, canvas.height - 200, 0, canvas.height)
-      horizon.addColorStop(0, 'rgba(0,0,0,0)')
-      horizon.addColorStop(1, isDay ? 'rgba(253, 230, 138, 0.5)' : 'rgba(236, 72, 153, 0.2)')
-      ctx.fillStyle = horizon
-      ctx.fillRect(0, canvas.height - 200, canvas.width, 200)
+       const horizon = ctx.createLinearGradient(0, height - 200, 0, height)
+       horizon.addColorStop(0, 'rgba(0,0,0,0)')
+       horizon.addColorStop(1, isDay ? 'rgba(253, 230, 138, 0.5)' : 'rgba(236, 72, 153, 0.2)')
+       ctx.fillStyle = horizon
+       ctx.fillRect(0, height - 200, width, 200)
 
       particles.forEach(p => {
         p.update(mousePos.x, mousePos.y)
